@@ -1,0 +1,73 @@
+# GitHub Actions - 定时商机扫描
+# 每 12 小时自动运行一次：采集趋势信号 + 生成新产品 + 上架
+name: Auto SaaS Agent · 定时扫描
+
+on:
+  # 每 12 小时跑一次
+  schedule:
+    - cron: '0 */12 * * *'
+  # 也可以手动触发 (GitHub 网页 -> Actions -> Run workflow)
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: '指定方向提示词 (可空，让 AI 自己选)'
+        required: false
+        default: ''
+
+jobs:
+  scan-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 设置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 安装依赖
+        run: |
+          pip install --upgrade pip
+          pip install requests beautifulsoup4 flask
+
+      - name: 采集趋势信号
+        run: |
+          python -c "
+          import sys
+          sys.path.insert(0, '.')
+          from tools.signal_collector import collect_all_signals, rank_opportunities
+          from memory import memory
+          signals = collect_all_signals()
+          memory.save_trend_signals(signals)
+          print(f'采集完成: {len(signals)} 个信号')
+          "
+
+      - name: 运行 Agent 循环
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          ZHIPU_API_KEY: ${{ secrets.ZHIPU_API_KEY }}
+          DASHSCOPE_API_KEY: ${{ secrets.DASHSCOPE_API_KEY }}
+          GUMROAD_API_KEY: ${{ secrets.GUMROAD_API_KEY }}
+          AGENT_PANEL_URL: ${{ secrets.AGENT_PANEL_URL }}
+        run: |
+          SEED="${{ github.event.inputs.seed || '' }}"
+          if [ -n "$SEED" ]; then
+            python run.py --seed "$SEED" --cycles 1
+          else
+            python run.py --cycles 1
+          fi
+
+      - name: 上传产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-output-${{ github.run_number }}
+          path: output/
+          retention-days: 7
+
+      - name: 通知 (可选)
+        if: failure()
+        run: |
+          echo "Agent 运行失败，请检查日志。"

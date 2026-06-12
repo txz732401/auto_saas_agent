@@ -1,0 +1,19 @@
+# 不打包进 Docker 镜像的内容
+__pycache__/
+*.pyc
+*.pyo
+.git/
+.gitignore
+output/
+logs/
+data/
+*.db
+.env
+*.md
+!README.md
+.github/
+_smoke_test_feedback.py
+_test_signals.py
+render.yaml
+Dockerfile
+.dockerignore

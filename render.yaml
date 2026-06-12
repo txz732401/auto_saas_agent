@@ -1,0 +1,21 @@
+# Render 部署配置
+# 文档: https://render.com/docs/yaml
+
+# 免费 Web Service (会休眠，需要用 cron 唤醒)
+services:
+  - type: web
+    name: auto-saas-agent
+    env: python
+    region: oregon  # 或 frankfurt / singapore
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python start.py
+    healthCheckPath: /api/ping
+    envVars:
+      - key: AGENT_PANEL_URL
+        fromService:
+          type: web
+          name: auto-saas-agent
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: FLASK_ENV
+        value: production
