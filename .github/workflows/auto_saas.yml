@@ -1,0 +1,26 @@
+name: Auto SaaS Agent - Daily Run
+
+on:
+  schedule:
+    - cron: '0 */12 * * *'   # 每12小时运行一次 (北京时间8点和20点)
+  workflow_dispatch:          # 允许手动触发
+
+jobs:
+  run-agent:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install requests beautifulsoup4 flask lxml python-dotenv
+      - name: Run Agent (2 cycles)
+        env:
+          AGNES_API_KEY: ${{ secrets.AGNES_API_KEY }}
+        run: python run.py --cycles 2
+      - name: Upload generated products
+        uses: actions/upload-artifact@v4
+        with:
+          name: saas-output-${{ github.run_id }}
+          path: output/
