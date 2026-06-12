@@ -36,7 +36,7 @@ def main():
     parser.add_argument("--seed", type=str, default="", help="产品方向提示词 (可空)")
     parser.add_argument("--dashboard", action="store_true", help="启动网页面板")
     parser.add_argument("--cycles", type=int, default=1, help="连续跑几轮 (默认 1)")
-    parser.add_argument("--port", type=int, default=8766, help="dashboard 端口")
+    parser.add_argument("--port", type=int, default=5000, help="dashboard 端口")
     args = parser.parse_args()
 
     if not _check_deps():

@@ -10,7 +10,7 @@ def main():
     # 检测运行环境
     is_render = bool(os.getenv("RENDER"))
     is_docker = os.path.exists("/.dockerenv")
-    port = int(os.getenv("PORT", "8766"))
+    port = int(os.getenv("PORT", "5000"))
 
     print(f"[startup] 启动环境: {'Render' if is_render else 'Docker' if is_docker else 'Local'}")
     print(f"[startup] 监听端口: {port}")

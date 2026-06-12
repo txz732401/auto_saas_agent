@@ -391,8 +391,8 @@ def gumroad_webhook():
     return "ok", 200
 
 
-def start(port: int = 8766):
-    print(f"[dashboard] 启动在 http://localhost:{port}")
+def start(port: int = 5000):
+    print(f"[dashboard] 启动在 http://0.0.0.0:{port}")
     app.run(host="0.0.0.0", port=port, debug=False)
 
 
