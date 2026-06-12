@@ -5,6 +5,7 @@ stack = "BEST_EFFORT_FALLBACK"
 
 [nix]
 channel = "stable-25_05"
+packages = ["lsof"]
 
 [workflows]
 runButton = "Project"
@@ -34,6 +35,18 @@ outputType = "webview"
 localPort = 5000
 externalPort = 80
 
+[[ports]]
+localPort = 8080
+
+[[ports]]
+localPort = 8765
+externalPort = 3000
+
 [deployment]
 deploymentTarget = "autoscale"
 run = ["python", "run.py", "--dashboard"]
+
+[userenv]
+
+[userenv.shared]
+AGNES_API_KEY = "sk-36vHZtNwwI03H66Gf7Asz3Tg4mcqRqR4YHdVHh6mdCDu0N7p"
